@@ -1,0 +1,102 @@
+[
+  {
+    "query": "Create a bug in our MOBILE Jira project with summary 'Login crash on iOS 18' and assign it to me. It's high priority.",
+    "should_trigger": true,
+    "description": "Direct Jira workitem create request, no mention of acli but clearly a CLI task"
+  },
+  {
+    "query": "can you search for all the stories assigned to me in the TEAM project? I need to see what's on my plate this sprint",
+    "should_trigger": true,
+    "description": "JQL search via CLI, casual phrasing, lowercase, no 'acli' mention"
+  },
+  {
+    "query": "I need to deactivate 3 users who left the company — alice@acme.com, bob@acme.com, and carol@acme.com. They should lose access to all Atlassian products immediately.",
+    "should_trigger": true,
+    "description": "Admin user deactivation, implies CLI execution for Atlassian user management"
+  },
+  {
+    "query": "Export all open bugs in the BACKEND project to a CSV file so I can share it with my manager. Use the command line.",
+    "should_trigger": true,
+    "description": "CSV export from Jira via terminal, explicit CLI context"
+  },
+  {
+    "query": "We need to set up atlassian cli authentication in our GitHub Actions CI pipeline. The bot account is ci-bot@company.com and the token is stored as a secret.",
+    "should_trigger": true,
+    "description": "CI pipeline setup for acli, mentions 'atlassian cli' explicitly"
+  },
+  {
+    "query": "how do i start a rovo dev coding session? i heard atlassian has some AI coding agent thing",
+    "should_trigger": true,
+    "description": "Rovo Dev setup, casual phrasing with typos/lowercase"
+  },
+  {
+    "query": "Transition PROJ-42 to Done status and add a comment saying 'Fixed in PR #451'. Both need to happen.",
+    "should_trigger": true,
+    "description": "Multi-action Jira workflow: transition + comment, implies CLI execution"
+  },
+  {
+    "query": "Archive the old-docs confluence space. We're done with it but want to keep the data around just in case.",
+    "should_trigger": true,
+    "description": "Confluence space archive via CLI"
+  },
+  {
+    "query": "I have a CSV with 100 bugs that need to be imported into our MOBILE Jira project. What's the fastest way to bulk create them all?",
+    "should_trigger": true,
+    "description": "Bulk create from CSV, implies CLI bulk import"
+  },
+  {
+    "query": "Link TEAM-10 as blocking TEAM-20 in Jira, and while you're at it add TEAM-10 as a watcher on TEAM-20",
+    "should_trigger": true,
+    "description": "Nested subcommands: link create + watcher, implies CLI execution"
+  },
+  {
+    "query": "Write a Python script that uses the Jira REST API to create issues programmatically. I want to use the requests library.",
+    "should_trigger": false,
+    "description": "Near-miss: Jira issue creation but via REST API in Python, not acli CLI"
+  },
+  {
+    "query": "How do I configure the columns on my Jira board? I want to add a 'Code Review' column between 'In Progress' and 'Done'.",
+    "should_trigger": false,
+    "description": "Near-miss: Jira board config but this is a web UI admin task, not CLI"
+  },
+  {
+    "query": "Set up a Bitbucket pipeline that runs our test suite on every PR. Here's our bitbucket-pipelines.yml so far.",
+    "should_trigger": false,
+    "description": "Near-miss: Bitbucket pipelines (Atlassian product but explicitly excluded from skill scope)"
+  },
+  {
+    "query": "Can you help me write a JQL query that finds all bugs created in the last 7 days that are still unresolved? I need the syntax.",
+    "should_trigger": false,
+    "description": "Near-miss: JQL syntax help but not CLI execution — just query language knowledge"
+  },
+  {
+    "query": "How do I install and configure the Jira extension for VS Code? I want to see my issues in the sidebar.",
+    "should_trigger": false,
+    "description": "Near-miss: Jira integration but IDE plugin, not CLI"
+  },
+  {
+    "query": "Write a Node.js function that creates a Confluence page using the Confluence REST API. Use axios for HTTP calls.",
+    "should_trigger": false,
+    "description": "Near-miss: Confluence page creation but via REST API in Node.js, not acli"
+  },
+  {
+    "query": "How do I set up SAML SSO for our Atlassian Cloud organization? We're migrating from Google Workspace auth.",
+    "should_trigger": false,
+    "description": "Near-miss: Atlassian admin but SSO/identity config, not user management via acli"
+  },
+  {
+    "query": "Help me design a Jira workflow with custom statuses: Backlog → In Progress → Code Review → QA → Staging → Production. What's the best practice?",
+    "should_trigger": false,
+    "description": "Near-miss: Jira workflow design/best practices, not CLI operations"
+  },
+  {
+    "query": "Compare Jira and Linear for project management. We're a 50-person startup deciding which tool to adopt.",
+    "should_trigger": false,
+    "description": "Near-miss: Jira mentioned but this is a product comparison, not CLI operations"
+  },
+  {
+    "query": "Can you read the confluence page at https://company.atlassian.net/wiki/spaces/ENG/pages/123456 and summarize the key points?",
+    "should_trigger": false,
+    "description": "Near-miss: Confluence URL but this is web content reading/summarization, not acli CLI"
+  }
+]
