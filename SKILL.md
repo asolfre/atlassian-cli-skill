@@ -1,16 +1,17 @@
 ---
 name: atlassian-cli
 description: >
-  Use this skill when the user wants to execute Atlassian operations from the terminal using the
-  `acli` command-line tool. Trigger when the user wants to actually run commands against Jira or
-  Confluence (create issues, transition work items, search with JQL, manage sprints, export data,
-  bulk operations, read a Confluence page from its URL), set up acli authentication or CI pipeline
+  Use this skill when the user wants to run Atlassian operations from the terminal with the `acli`
+  command-line tool. Trigger when the user wants to actually run commands against Jira or Confluence
+  (create issues, transition work items, search with JQL, manage sprints, export data, bulk
+  operations, read a Confluence page from its URL), set up acli authentication or CI pipeline
   integration, or use Rovo Dev, Atlassian Guard data matching, or Atlassian admin user management
-  via CLI. Do NOT trigger for: conceptual questions about Jira/Confluence configuration (board
-  columns, workflow design, SSO setup), general Atlassian best practices, writing custom API
-  scripts in Python/etc., or the Teamwork Graph CLI (`twg`), which ships its own skills. The key
-  signal is intent to run terminal commands against Atlassian — not just discuss, design, or
-  understand Atlassian products.
+  via CLI. Do NOT trigger when the user asks you to write code: a script, function or program that
+  calls the Jira or Confluence REST API, in any language, even one that creates issues or pages.
+  Also do NOT trigger for: conceptual questions about Jira/Confluence configuration (board columns,
+  workflow design, SSO setup), general Atlassian best practices, or the Teamwork Graph CLI (`twg`),
+  which ships its own skills. The key signal is intent to run acli commands now, not to discuss,
+  design, or write code for Atlassian products.
 license: MIT
 compatibility: >
   Requires Atlassian CLI (acli) 1.3.43-stable or later and an Atlassian Cloud site. jq optional.

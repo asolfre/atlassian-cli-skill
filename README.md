@@ -125,11 +125,11 @@ The skill triggers when it should and stays silent when it shouldn't. For 2.0.0 
 | Metric | Score |
 |---|---|
 | Queries passed | 23 / 23 |
-| Precision (per run) | 95% |
+| Precision (per run) | 100% |
 | Recall (per run) | 100% |
-| Accuracy (per run) | 97% (67 / 69) |
+| Accuracy (per run) | 100% (69 / 69) |
 
-The two wrong runs: the requests to write a Python or Node.js REST API script each triggered the skill once in three runs. (1.0.0 scored 100% on its 20 queries with Claude Sonnet 4.6, which is no longer available.)
+A separate 10-run check on the near-misses most likely to trip it: the request to write a Node.js script against the Confluence REST API never triggered the skill, and the request to write a Python script against the Jira REST API triggered it in 3 of 10 runs. (1.0.0 scored 100% on its 20 queries with Claude Sonnet 4.6, which is no longer available.)
 
 Examples of queries that correctly **do not** trigger the skill:
 - "How do I configure the columns on my Jira board?" (conceptual, not CLI)

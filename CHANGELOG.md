@@ -30,7 +30,8 @@ Verified against acli 1.3.43-stable (`maintenance/acli-help.txt`).
   and `workitem watcher list` are replaced by `board view`, `filter view`, `filter list-columns`,
   `field restore` and `workitem list-watchers`.
 - The description now triggers for Atlassian Guard and for Confluence page URLs, and excludes
-  Teamwork Graph CLI (`twg`) requests.
+  Teamwork Graph CLI (`twg`) requests and code that calls the Jira or Confluence REST API in any
+  language.
 
 ### Fixed
 - Wrong flags: `board list-projects`/`list-sprints --id` (was `--board-id`),
