@@ -4,19 +4,26 @@ description: >
   Use this skill when the user wants to execute Atlassian operations from the terminal using the
   `acli` command-line tool. Trigger when the user wants to actually run commands against Jira or
   Confluence (create issues, transition work items, search with JQL, manage sprints, export data,
-  bulk operations), set up acli authentication or CI pipeline integration, or use Rovo Dev or
-  Atlassian admin user management via CLI. Do NOT trigger for: conceptual questions about
-  Jira/Confluence configuration (board columns, workflow design, SSO setup), general Atlassian best
-  practices, reading web URLs, or writing custom API scripts in Python/etc. The key signal is intent
-  to run terminal commands against Atlassian — not just discuss, design, or understand Atlassian
-  products.
+  bulk operations, read a Confluence page from its URL), set up acli authentication or CI pipeline
+  integration, or use Rovo Dev, Atlassian Guard data matching, or Atlassian admin user management
+  via CLI. Do NOT trigger for: conceptual questions about Jira/Confluence configuration (board
+  columns, workflow design, SSO setup), general Atlassian best practices, writing custom API
+  scripts in Python/etc., or the Teamwork Graph CLI (`twg`), which ships its own skills. The key
+  signal is intent to run terminal commands against Atlassian — not just discuss, design, or
+  understand Atlassian products.
+license: MIT
+compatibility: >
+  Requires Atlassian CLI (acli) 1.3.43-stable or later and an Atlassian Cloud site. jq optional.
+  Does not cover Teamwork Graph CLI (twg).
+metadata:
+  version: "2.0.0"
 ---
 
 # Atlassian Cloud CLI (acli)
 
 The Atlassian CLI (`acli`) is the official command-line tool for interacting with Atlassian Cloud
-products. It lets you manage Jira work items, Confluence spaces, Rovo Dev sessions, and
-organization-level user administration directly from the terminal.
+products. It lets you manage Jira work items, Confluence spaces, Rovo Dev sessions, Atlassian
+Guard data matching, and organization-level user administration directly from the terminal.
 
 This skill teaches you how to use `acli` to execute real commands on behalf of the user. You will
 construct commands, execute them via bash, and present results back to the user.
@@ -24,9 +31,14 @@ construct commands, execute them via bash, and present results back to the user.
 ## Prerequisites
 
 - `acli` must be installed. On macOS: `brew tap atlassian/homebrew-acli && brew install acli`
+- This skill was written for acli 1.3.43-stable. If `acli --version` shows an older version,
+  suggest `brew upgrade acli`. If acli rejects a command or flag from this skill, check
+  `acli <command> --help` instead of guessing.
 - The user must be authenticated before running product commands. Check with `acli auth status` or
   the product-specific `acli <product> auth status`.
 - For full auth details (OAuth, API tokens, API keys, CI setup), read `references/auth.md`.
+- Atlassian now recommends the Teamwork Graph CLI (`twg`) and plans to deprecate acli later.
+  This skill covers acli only. If the user asks for `twg`, don't translate it into acli commands.
 
 ## Command Structure
 
@@ -36,7 +48,7 @@ Every `acli` command follows this pattern:
 acli <PRODUCT> <ENTITY> <ACTION> [FLAGS]
 ```
 
-- **PRODUCT**: `jira`, `confluence`, `rovodev`, `admin`
+- **PRODUCT**: `jira`, `confluence`, `rovodev`, `admin`, `guard`
 - **ENTITY**: What you're acting on (e.g., `workitem`, `project`, `space`, `user`)
 - **ACTION**: What you're doing (e.g., `create`, `search`, `edit`, `view`, `delete`)
 - **FLAGS**: Parameters controlling the action (e.g., `--summary`, `--jql`, `--json`)
@@ -78,7 +90,12 @@ files for exact flag names when needed:
 - Jira commands: read `references/jira.md`
 - Confluence commands: read `references/confluence.md`
 - Admin commands: read `references/admin.md`
+- Guard commands: read `references/guard.md`
 - Auth commands: read `references/auth.md`
+
+Some Jira commands were renamed in 2026 (`board get` became `board view`, `filter get` became
+`filter view`, and so on). Never use a deprecated name, even if the user's own script does. The
+table at the end of `references/jira.md` lists the replacements.
 
 ### 3. Apply safety tier
 
@@ -89,8 +106,9 @@ Before executing, determine which safety tier the command falls into:
 - These never modify data, so run them freely and present results.
 
 **Moderate -- tell the user what you'll run, get confirmation first:**
-- Data-creating or modifying operations: `create`, `edit`, `assign`, `transition`,
-  `comment create`, `link create`, `sprint create`, `clone`, `update`
+- Data-creating or modifying operations: `create`, `create-bulk` (also from a file),
+  `edit`, `assign`, `transition`, `comment create`, `link create`, `sprint create`, `clone`,
+  `update`, `restore`
 - These change data but are generally reversible. Show the exact command, ask the user
   to confirm, then execute.
 
@@ -181,6 +199,12 @@ acli jira sprint create --name "Sprint 5" --board 10 --start 2025-06-01 --end 20
 acli jira sprint list-workitems --sprint 42 --board 10
 ```
 
+**View a board / list its active sprints:**
+```bash
+acli jira board view --id 10
+acli jira board list-sprints --id 10 --state active
+```
+
 ### Confluence: Spaces, Pages, Blogs
 
 **List spaces:**
@@ -202,6 +226,11 @@ acli confluence space create --key "ENG" --name "Engineering Docs" --private
 ```bash
 acli confluence page view --id 789012 --body-format storage
 ```
+
+**Read a page from its URL:** take the number after `/pages/` as the ID. For
+`https://mysite.atlassian.net/wiki/spaces/ENG/pages/789012/Release+Plan` run
+`acli confluence page view --id 789012 --body-format storage`. Short links (`/wiki/x/...`)
+contain no ID; ask the user for the full page URL.
 
 **Create a blog post:**
 ```bash
@@ -262,6 +291,17 @@ acli rovodev auth status
 ```
 
 See `references/auth.md` for Rovo Dev authentication details.
+
+### Guard: Exact Data Match
+
+Guard commands hash sensitive data locally for Atlassian Guard Detect. They need their own login
+(`acli guard auth login`). Never show the input data in the chat.
+
+```bash
+acli guard edm hash --input data.csv --output hashed.zip
+```
+
+For flags and the safety notes, read `references/guard.md`.
 
 ## Automation Patterns
 
@@ -346,14 +386,14 @@ acli jira workitem search --jql "project = TEAM" --limit 100
 | Flag | Description | Available on |
 |---|---|---|
 | `--json` | Output as JSON | Most commands |
-| `--csv` | Output as CSV | `search`, `list`, `board search`, `filter search`, `dashboard search` |
-| `--yes` / `-y` | Skip confirmation prompts | `edit`, `delete`, `archive`, `transition`, `assign`, `clone` |
-| `--paginate` | Fetch all pages of results | `search`, `list` |
+| `--csv` | Output as CSV | `search`, `list`, `list-sprints`, `list-projects`, `list-workitems`, `board search`, `filter search`, `dashboard search` |
+| `--yes` / `-y` | Skip confirmation prompts | `edit`, `delete`, `archive`, `unarchive`, `transition`, `assign`, `clone` (also `--yes` without `-y` on `create-bulk`, `link create`, `link delete`, `board delete`, `sprint delete`) |
+| `--paginate` | Fetch all pages of results | `search`, `list`, `list-sprints`, `list-projects`, `list-workitems` |
 | `--limit` / `-l` | Max items to return | `search`, `list` |
-| `--jql` / `-j` | JQL query to target items | `search`, `edit`, `delete`, `transition`, `assign`, `archive` |
-| `--filter` | Filter ID to target items | `search`, `edit`, `delete`, `transition`, `assign`, `archive` |
-| `--key` / `-k` | Work item key(s), comma-separated | `edit`, `delete`, `transition`, `assign`, `archive`, `clone` |
-| `--from-file` / `-f` | Read input from a file | `create`, `delete`, `assign`, `archive` |
+| `--jql` | JQL query to target items (`-j` works only on `workitem search`) | `search`, `edit`, `delete`, `transition`, `assign`, `archive`, `clone`, `comment create` |
+| `--filter` | Filter ID to target items | `search`, `edit`, `delete`, `transition`, `assign`, `archive`, `clone`, `comment create` |
+| `--key` / `-k` | Work item key(s), comma-separated | `edit`, `delete`, `transition`, `assign`, `archive`, `unarchive`, `clone` |
+| `--from-file` / `-f` | Read input from a file | `create`, `delete`, `assign`, `archive`, `unarchive`, `clone` |
 | `--from-json` | Read structured input from JSON | `create`, `edit`, `create-bulk`, `link create` |
 | `--generate-json` | Generate example JSON template | `create`, `edit`, `create-bulk`, `link create` |
 | `--ignore-errors` | Continue on errors in bulk ops | Most bulk operations |
@@ -374,8 +414,9 @@ Common issues and fixes:
 |---|---|---|
 | "authenticate your Atlassian account" | Not logged in | Run `acli <product> auth login` |
 | "no project found" or "project does not exist" | Wrong project key | Run `acli jira project list` to find correct key |
-| "Field 'X' does not exist" | Invalid field name | Check field names with `acli jira field` commands |
-| "Transition is not valid" | Invalid status name for that workflow | View the issue first to see available transitions |
+| "Field 'X' does not exist" | Invalid field name | List a work item's fields with `acli jira workitem view KEY-1 --fields "*all" --json` |
+| "Transition is not valid" | The status doesn't exist, or the workflow has no transition to it from the current status | acli can't list transitions. Check the current status with `acli jira workitem view KEY-1`, check that the status exists with `acli jira workitem search --jql "status = 'X'" --count` (an unknown status returns an error), or open the work item with `acli jira workitem view KEY-1 --web` |
+| "unknown command" or "unknown flag" | Command renamed or removed, or acli too old | Check `acli <command> --help`, the deprecated table in `references/jira.md`, and `acli --version` |
 | Permission errors | User lacks permissions | Check permissions in Jira/Confluence admin |
 
 For general troubleshooting, you can also submit feedback:
@@ -388,10 +429,11 @@ acli feedback --summary "Problem description" --email "user@example.com" --detai
 
 When you need exact flags and full syntax for a specific command, consult:
 
-- **`references/jira.md`** -- All Jira commands: workitem, project, board, sprint, filter, dashboard, field
+- **`references/jira.md`** -- All Jira commands: workitem, project, board, sprint, filter, dashboard, field, plus the deprecated-command table
 - **`references/confluence.md`** -- All Confluence commands: page, space, blog
 - **`references/admin.md`** -- Admin user management: activate, deactivate, delete, cancel-delete
-- **`references/auth.md`** -- All authentication methods: global OAuth, Jira/Confluence token auth, admin API key auth, Rovo Dev scoped token, CI pipeline setup
+- **`references/guard.md`** -- Atlassian Guard Exact Data Match: edm hash, edm verify
+- **`references/auth.md`** -- All authentication methods: global OAuth, Jira/Confluence token auth, admin API key auth, Rovo Dev and Guard scoped tokens, Government Cloud, CI pipeline setup
 
 Read the relevant reference file whenever you need to look up the exact flag name, short form, or
 behavior for a less common command. The SKILL.md you're reading now covers the most common

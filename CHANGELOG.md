@@ -1,0 +1,59 @@
+# Changelog
+
+All notable changes to this skill are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this skill adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.0.0] - 2026-12-17
+
+Verified against acli 1.3.43-stable (`maintenance/acli-help.txt`).
+
+### Added
+- `references/guard.md`: Atlassian Guard Exact Data Match (`guard edm hash`, `guard edm verify`).
+- Guard auth, Government Cloud (`config gov-cloud`), and Jira/Confluence `auth switch` in `references/auth.md`.
+- Jira commands: `board view`, `filter view`, `filter list-columns`, `field restore`,
+  `workitem list-watchers`, `workitem link delete`, and full flag tables for `blog view`,
+  `field create`, `filter update`, `project update`, `comment list` and `comment update`.
+- `list-sprints --state` and the pagination/CSV flags of `board list-projects` and `list-sprints`.
+- Deprecated-command table in `references/jira.md`.
+- `license`, `compatibility` and `metadata.version` in the `SKILL.md` frontmatter.
+- `maintenance/dump-acli-help.sh` and its output `maintenance/acli-help.txt`, to diff acli
+  upgrades.
+- Pointer to the Teamwork Graph CLI (`twg`), which Atlassian now recommends.
+- Reading a Confluence page from its URL: the skill takes the page ID from the URL and runs
+  `confluence page view`.
+
+### Changed
+- **Breaking:** requires acli 1.3.43-stable or later.
+- **Breaking:** the deprecated `board get`, `filter get`, `filter get-columns`, `field cancel-delete`
+  and `workitem watcher list` are replaced by `board view`, `filter view`, `filter list-columns`,
+  `field restore` and `workitem list-watchers`.
+- The description now triggers for Atlassian Guard and for Confluence page URLs, and excludes
+  Teamwork Graph CLI (`twg`) requests.
+
+### Fixed
+- Wrong flags: `board list-projects`/`list-sprints --id` (was `--board-id`),
+  `field update`/`delete --id` (was `--field-id`), `filter add-favourite --filter-id`
+  (was `--id`), `filter list-columns --key` (was `--id`), `comment update`/`delete --id`
+  (was `--comment-id`), `attachment delete --id` only (no `--key` or `--attachment-id`),
+  `watcher remove --user` (was `--account-id`).
+- `project update` selects the project with `--project-key`; `--key` sets a new key.
+- `admin auth login` needs `--email` and `--token`; `admin auth switch` takes `--org`.
+- `admin user cancel-delete` also takes `--from-file`, `--ignore-errors` and `--json`.
+- `-j` is a short form of `--jql` only on `workitem search`.
+- CI examples use `mysite.atlassian.net` (was `.atlassian.com`).
+- The "Transition is not valid" fix no longer says viewing a work item shows its transitions;
+  acli has no command that lists them.
+- `references/admin.md` says the admin user commands have no `--yes` flag, so the agent
+  confirms before running them.
+- The safety tiers name `create-bulk` and `restore` as moderate.
+
+## [1.0.0] - 2026-05-24
+
+### Added
+- First release: `SKILL.md` with safety tiers and the execution workflow, Jira, Confluence,
+  admin and auth references, 13 evals and 20 trigger queries.
+
+[2.0.0]: https://github.com/asolfre/atlassian-cli-skill/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/asolfre/atlassian-cli-skill/releases/tag/v1.0.0
