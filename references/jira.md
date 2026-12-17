@@ -5,13 +5,14 @@ Complete flag reference for all `acli jira` commands. This file is organized by 
 
 ## Table of Contents
 
-- [workitem](#workitem) -- create, search, edit, view, transition, assign, delete, clone, archive, unarchive, create-bulk, comment, link, attachment, watcher
+- [workitem](#workitem) -- create, search, edit, view, transition, assign, delete, clone, archive, unarchive, create-bulk, comment, link, attachment, list-watchers, watcher
 - [project](#project) -- create, list, view, update, archive, delete, restore
-- [board](#board) -- create, search, get, list-projects, list-sprints, delete
+- [board](#board) -- create, search, view, list-projects, list-sprints, delete
 - [sprint](#sprint) -- create, update, view, delete, list-workitems
-- [filter](#filter) -- search, list, get, update, add-favourite, change-owner, get-columns, reset-columns
+- [filter](#filter) -- search, list, view, update, add-favourite, change-owner, list-columns, reset-columns
 - [dashboard](#dashboard) -- search
-- [field](#field) -- create, update, delete, cancel-delete
+- [field](#field) -- create, update, delete, restore
+- [Deprecated commands](#deprecated-commands) -- old names and their replacements
 
 ---
 
@@ -301,18 +302,44 @@ acli jira workitem comment create --jql "project = TEAM" --body-file "comment.tx
 ```
 
 **comment list:**
+
+| Flag | Description |
+|---|---|
+| `--key` | Work item key |
+| `--limit` | Max comments per page (default 50) |
+| `--order` | Sort by `created` or `updated` (default `+created`) |
+| `--paginate` | Fetch all pages (`--limit` is ignored) |
+| `--json` | JSON output |
+
 ```bash
 acli jira workitem comment list --key KEY-123
+acli jira workitem comment list --key KEY-123 --order "-updated" --paginate --json
 ```
 
 **comment update:**
+
+| Flag | Short | Description |
+|---|---|---|
+| `--key` | | Work item key |
+| `--id` | | Comment ID |
+| `--body` | `-b` | New comment text |
+| `--body-file` | `-F` | Read plain-text body from file |
+| `--body-adf` | | Read body from an ADF JSON file |
+| `--visibility-role` | | Restrict the comment to a project role |
+| `--visibility-group` | | Restrict the comment to a group |
+| `--notify` | | Notify users about the change |
+
 ```bash
-acli jira workitem comment update --key KEY-123 --comment-id 10001 --body "Updated comment"
+acli jira workitem comment update --key KEY-123 --id 10001 --body "Updated comment"
+acli jira workitem comment update --key KEY-123 --id 10001 --body "Internal note" --visibility-role "Administrators"
 ```
 
 **comment delete:**
+
+Flags: `--key` (work item key), `--id` (comment ID).
+
 ```bash
-acli jira workitem comment delete --key KEY-123 --comment-id 10001
+acli jira workitem comment delete --key KEY-123 --id 10001
 ```
 
 **comment visibility:**
@@ -353,34 +380,51 @@ acli jira workitem link create --out KEY-123 --in KEY-456 --type Blocks
 acli jira workitem link create --from-json links.json
 ```
 
+**link delete:**
+
+| Flag | Description |
+|---|---|
+| `--id` | Link IDs to delete |
+| `--from-json` | Read link IDs from JSON |
+| `--from-csv` | Read link IDs from CSV |
+| `--ignore-errors` | Continue on errors |
+| `--yes` | Skip confirmation |
+
+```bash
+acli jira workitem link delete --id 10001
+acli jira workitem link delete --from-csv links.csv
+```
+
+Get link IDs from `link list --json`.
+
 **link list:**
 ```bash
 acli jira workitem link list --key KEY-123
 acli jira workitem link list --key KEY-123 --json
 ```
 
-**link type:**
+**link type** (supports `--json`):
 ```bash
 acli jira workitem link type
 ```
 
 ### workitem attachment
 
-Subcommands: `list`, `delete`
+Subcommands: `list` (`--key`, `--json`), `delete` (`--id`, the attachment ID)
 
 ```bash
-acli jira workitem attachment list --key KEY-123
-acli jira workitem attachment delete --key KEY-123 --attachment-id 10001
+acli jira workitem attachment list --key KEY-123 --json
+acli jira workitem attachment delete --id 10001
 ```
 
-### workitem watcher
-
-Subcommands: `list`, `remove`
+### workitem list-watchers / watcher remove
 
 ```bash
-acli jira workitem watcher list --key KEY-123
-acli jira workitem watcher remove --key KEY-123 --account-id "user-account-id"
+acli jira workitem list-watchers --key KEY-123 --json
+acli jira workitem watcher remove --key KEY-123 --user 5b10ac8d82e05b22cc7d4ef5
 ```
+
+`watcher remove --user` takes an account ID, not an email.
 
 ---
 
@@ -439,7 +483,26 @@ acli jira project view [flags]
 acli jira project update [flags]
 ```
 
-Updates project details. Flags mirror `create` for the fields being changed.
+`--project-key` selects the project. `--key` sets a **new** key, so never pass the current key
+there.
+
+| Flag | Short | Description |
+|---|---|---|
+| `--project-key` | `-p` | Key of the project to update |
+| `--key` | `-k` | New project key |
+| `--name` | `-n` | New name |
+| `--description` | `-d` | New description |
+| `--lead-email` | `-l` | New lead user email |
+| `--url` | `-u` | New project URL |
+| `--from-json` | `-j` | Read updated details from JSON |
+| `--generate-json` | `-g` | Generate example JSON |
+
+**Examples:**
+```bash
+acli jira project update --project-key "TEAM" --name "New Name"
+acli jira project update --project-key "TEAM1" --key "TEAM" --name "New Name"
+acli jira project update --project-key "TEAM" --from-json "project.json"
+```
 
 ### project archive / delete / restore
 
@@ -492,12 +555,22 @@ acli jira board search [flags]
 | `--json` | JSON output |
 | `--csv` | CSV output |
 
-### board get / list-projects / list-sprints
+### board view
 
 ```bash
-acli jira board get --board-id 5
-acli jira board list-projects --board-id 5
-acli jira board list-sprints --board-id 5
+acli jira board view --id 5
+acli jira board view --id 5 --json
+```
+
+### board list-projects / list-sprints
+
+Both take `--id` (board ID), `--limit` (default 50), `--paginate`, `--json`, `--csv`.
+`list-sprints` also takes `--state` (`future`, `active`, `closed`, comma-separated).
+
+```bash
+acli jira board list-projects --id 5
+acli jira board list-sprints --id 5 --state active
+acli jira board list-sprints --id 5 --paginate --csv
 ```
 
 ### board delete
@@ -666,14 +739,40 @@ acli jira filter list --my
 acli jira filter list --favourite
 ```
 
-### filter get / update / add-favourite / change-owner / get-columns / reset-columns
+### filter view
+
+Flags: `--id`, `--json`, `--web` (open the filter's search in the browser).
 
 ```bash
-acli jira filter get --id 10001
+acli jira filter view --id 10001
+acli jira filter view --id 10001 --json
+```
+
+### filter update
+
+| Flag | Description |
+|---|---|
+| `--id` | Filter ID |
+| `--name` | New name |
+| `--description` | New description |
+| `--jql` | New JQL query |
+| `--share-permissions` | JSON array of SharePermission objects (who can see it) |
+| `--edit-permissions` | JSON array of SharePermission objects (who can edit it) |
+| `--json` | JSON output |
+
+```bash
 acli jira filter update --id 10001 --name "Updated Filter Name"
-acli jira filter add-favourite --id 10001
-acli jira filter change-owner --id 10001 --owner "newowner@example.com"
-acli jira filter get-columns --id 10001
+acli jira filter update --id 10001 --jql "project = TEST AND status = Open"
+```
+
+### filter add-favourite / change-owner / list-columns / reset-columns
+
+`change-owner` also takes `--from-file` (`-f`, filter IDs), `--ignore-errors`, and `--json`.
+
+```bash
+acli jira filter add-favourite --filter-id 10001
+acli jira filter change-owner --id 10001,10002 --owner "newowner@example.com"
+acli jira filter list-columns --key 10001 --json
 acli jira filter reset-columns --id 10001
 ```
 
@@ -706,12 +805,48 @@ acli jira dashboard search [flags]
 acli jira field create [flags]
 ```
 
-Creates a custom field in Jira. Use `--help` for full flags.
+Creates a custom field in Jira.
 
-### field update / delete / cancel-delete
+| Flag | Description |
+|---|---|
+| `--name` | Field name |
+| `--type` | Field type key, e.g. `com.atlassian.jira.plugin.system.customfieldtypes:textfield` |
+| `--searcher-key` | Searcher key |
+| `--description` | Field description |
+| `--json` | JSON output |
 
 ```bash
-acli jira field update --field-id customfield_10001 --name "New Name"
-acli jira field delete --field-id customfield_10001
-acli jira field cancel-delete --field-id customfield_10001
+acli jira field create --name "Customer Name" --type "com.atlassian.jira.plugin.system.customfieldtypes:textfield"
 ```
+
+### field update
+
+Flags: `--id`, `--name`, `--description`, `--searcher-key`, `--from-json`, `--json`.
+
+```bash
+acli jira field update --id customfield_10001 --name "New Name"
+```
+
+### field delete / restore
+
+`delete` moves a custom field to the trash. `restore` brings it back. Both take `--id`.
+
+```bash
+acli jira field delete --id customfield_10001
+acli jira field restore --id customfield_10001
+```
+
+---
+
+## Deprecated commands
+
+Deprecated since 2026-05-13. acli 1.3.43 still runs them and prints a warning, but they can
+be removed in any release. Always use the replacement.
+
+| Deprecated | Use instead |
+|---|---|
+| `board get --id` | `board view --id` |
+| `filter get --id` | `filter view --id` |
+| `filter get-columns --key` | `filter list-columns --key` |
+| `field cancel-delete --id` | `field restore --id` |
+| `workitem watcher list --key` | `workitem list-watchers --key` |

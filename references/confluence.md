@@ -154,7 +154,7 @@ acli confluence space update --key SPACEKEY --description "Updated description"
 
 ### space archive
 
-Archive a Confluence space.
+Archive a Confluence space. Supports `--json`.
 
 ```
 acli confluence space archive --key SPACEKEY
@@ -162,7 +162,7 @@ acli confluence space archive --key SPACEKEY
 
 ### space restore
 
-Restore a Confluence space from trash or archive.
+Restore a Confluence space from trash or archive. Supports `--json`.
 
 ```
 acli confluence space restore --key SPACEKEY
@@ -237,4 +237,19 @@ View details of a Confluence blog post.
 acli confluence blog view [flags]
 ```
 
-Use `--help` for full flags. Accepts a blog post ID.
+| Flag | Short | Description |
+|---|---|---|
+| `--id` | | Blog post ID |
+| `--body-format` | | Body representation: `view` (default), `storage`, `atlas_doc_format` |
+| `--include` | | Comma-separated: `labels`, `properties`, `operations`, `likes`, `versions`, `version`, `favorited`, `webresources`, `collaborators`, or `all` |
+| `--status` | | `current` (default), `trashed`, `deleted`, `historical`, `draft` |
+| `--version` | | Retrieve a previously published version number |
+| `--draft` | | Retrieve the draft version |
+| `--json` | `-j` | JSON output |
+
+**Examples:**
+```bash
+acli confluence blog view --id 98765
+acli confluence blog view --id 98765 --body-format storage --json
+acli confluence blog view --id 98765 --include labels,properties
+```

@@ -5,6 +5,10 @@ and require a separate API key (not the same as Jira/Confluence API tokens).
 
 See `auth.md` for admin authentication setup.
 
+None of the `acli admin user` commands has a `--yes` flag, and their help doesn't say whether
+they ask for confirmation. Assume they act immediately: show the command and the affected
+accounts, and get explicit confirmation from the user before running `deactivate` or `delete`.
+
 ## Table of Contents
 
 - [user activate](#user-activate) -- Reactivate deactivated users
@@ -101,11 +105,15 @@ acli admin user cancel-delete [flags]
 
 | Flag | Description |
 |---|---|
-| `--email` | Email of the account |
-| `--id` | Atlassian account ID |
+| `--email` | Comma-separated list of emails |
+| `--id` | Comma-separated list of Atlassian account IDs |
+| `--from-file` | Read emails or account IDs from file |
+| `--ignore-errors` | Continue on errors |
+| `--json` | JSON output |
 
 **Examples:**
 ```bash
 acli admin user cancel-delete --email user@example.com
 acli admin user cancel-delete --id 721217379117310973
+acli admin user cancel-delete --from-file listofmails.txt
 ```
