@@ -96,7 +96,22 @@
   },
   {
     "query": "Can you read the confluence page at https://company.atlassian.net/wiki/spaces/ENG/pages/123456 and summarize the key points?",
+    "should_trigger": true,
+    "description": "Confluence page URL: a private Cloud page can't be fetched without auth, but acli confluence page view --id 123456 can read it (should-trigger since 2.0.0)"
+  },
+  {
+    "query": "use twg to list my open jira issues and any linked PRs",
     "should_trigger": false,
-    "description": "Near-miss: Confluence URL but this is web content reading/summarization, not acli CLI"
+    "description": "Near-miss: Teamwork Graph CLI request; Atlassian's own twg skills cover it"
+  },
+  {
+    "query": "Install the Teamwork Graph CLI and set up its agent skills for Claude Code.",
+    "should_trigger": false,
+    "description": "Near-miss: twg installation, not acli"
+  },
+  {
+    "query": "Hash customers.csv with acli so I can upload it to Atlassian Guard Detect for exact data matching.",
+    "should_trigger": true,
+    "description": "Guard EDM via acli, new in 2.0.0"
   }
 ]
