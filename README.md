@@ -2,7 +2,7 @@
 
 Teach your AI coding agent to use the official Atlassian Cloud CLI (`acli`) correctly, so it runs real commands instead of guessing wrong ones.
 
-**Version 2.0.0** · for acli 1.3.43-stable or later · [Changelog](CHANGELOG.md)
+**Version 2.0.1** · for acli 1.3.43-stable or later · [Changelog](CHANGELOG.md)
 
 > Atlassian now recommends its Teamwork Graph CLI (`twg`) and plans to deprecate `acli` later. `twg` installs its own agent skills. This skill is for teams still using `acli`, which Atlassian continues to support.
 
@@ -81,19 +81,27 @@ The skill auto-triggers when you ask the agent to do something with Jira, Conflu
 To pin a release instead of following `main`:
 
 ```bash
-npx skills add asolfre/atlassian-cli-skill@v2.0.0
+npx skills add asolfre/atlassian-cli-skill@v2.0.1
 ```
+
+Only the `skills/atlassian-cli/` folder is installed: `SKILL.md`, `references/` and `LICENSE`.
 
 <details>
 <summary>Other install methods</summary>
 
+Copy the skill folder out of a clone:
+
 ```bash
+git clone --depth 1 --branch v2.0.1 https://github.com/asolfre/atlassian-cli-skill.git /tmp/atlassian-cli-skill
+
 # Per-project
-git clone --branch v2.0.0 https://github.com/asolfre/atlassian-cli-skill.git .opencode/skills/atlassian-cli
+cp -R /tmp/atlassian-cli-skill/skills/atlassian-cli .opencode/skills/
 
 # Globally for all projects
-git clone --branch v2.0.0 https://github.com/asolfre/atlassian-cli-skill.git ~/.config/opencode/skills/atlassian-cli
+cp -R /tmp/atlassian-cli-skill/skills/atlassian-cli ~/.config/opencode/skills/
 ```
+
+Don't clone the repo straight into a skills folder: since 2.0.1 `SKILL.md` is in `skills/atlassian-cli/`, not at the repo root.
 
 </details>
 
@@ -113,7 +121,7 @@ git clone --branch v2.0.0 https://github.com/asolfre/atlassian-cli-skill.git ~/.
 
 The skill uses **progressive disclosure** to stay efficient:
 
-1. **SKILL.md** (440 lines) loads on trigger -- contains the command pattern, safety tiers, execution workflow, and the most common commands for each product.
+1. **SKILL.md** (445 lines) loads on trigger -- contains the command pattern, safety tiers, execution workflow, and the most common commands for each product.
 2. **Reference files** (1,550 lines across 5 files) load on demand -- the agent reads `references/jira.md` only when it needs exact flags for a Jira command. Same for `confluence.md`, `admin.md`, `guard.md`, and `auth.md`.
 
 This means the agent doesn't burn context on Confluence reference docs when you're doing Jira work.
@@ -142,14 +150,16 @@ A Confluence page URL does trigger it: the agent reads the page with `acli confl
 ## File Structure
 
 ```
-SKILL.md                    # Main skill (440 lines)
+skills/atlassian-cli/       # The skill: the only folder that gets installed
+  SKILL.md                  # Main skill (445 lines)
+  LICENSE
+  references/
+    jira.md                 # Jira command reference (850 lines)
+    confluence.md           # Confluence command reference (255 lines)
+    admin.md                # Admin command reference (120 lines)
+    guard.md                # Guard command reference (60 lines)
+    auth.md                 # Auth methods reference (305 lines)
 CHANGELOG.md                # Release history
-references/
-  jira.md                   # Jira command reference (850 lines)
-  confluence.md             # Confluence command reference (255 lines)
-  admin.md                  # Admin command reference (120 lines)
-  guard.md                  # Guard command reference (60 lines)
-  auth.md                   # Auth methods reference (305 lines)
 evals/
   evals.json                # 16 eval scenarios, 112 assertions
   trigger-eval.json         # 23 trigger accuracy queries
@@ -160,7 +170,7 @@ maintenance/
 
 ## Versioning
 
-Releases follow [Semantic Versioning](https://semver.org/), with git tags `vX.Y.Z` and the version in `SKILL.md` under `metadata.version`. The agent is the consumer, so:
+Releases follow [Semantic Versioning](https://semver.org/), with git tags `vX.Y.Z` and the version in `skills/atlassian-cli/SKILL.md` under `metadata.version`. The agent is the consumer, so:
 
 - **Patch**: wording fixes that don't change what the agent does.
 - **Minor**: new commands, reference files or examples, or the skill triggering for more requests.
@@ -174,7 +184,7 @@ maintenance/dump-acli-help.sh
 git diff maintenance/acli-help.txt
 ```
 
-Fix the references for every change in the diff, update `compatibility` and the version in `SKILL.md`, add a `CHANGELOG.md` entry, rerun the evals, then tag the release.
+Fix the files in `skills/atlassian-cli/references/` for every change in the diff, update `compatibility` and the version in `skills/atlassian-cli/SKILL.md`, add a `CHANGELOG.md` entry, rerun the evals, then tag the release. Check the result with `skills-ref validate skills/atlassian-cli`.
 
 ## License
 

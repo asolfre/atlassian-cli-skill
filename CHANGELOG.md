@@ -5,6 +5,20 @@ All notable changes to this skill are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this skill adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-23
+
+### Changed
+- The skill moved from the repo root to `skills/atlassian-cli/`. `npx skills add` and
+  `npx skills update` now install only `SKILL.md`, `references/` and `LICENSE`, not the README,
+  changelog, evals or help dump. `npx skills update` looks the skill up again by name when its
+  path changes. If an update fails or leaves the old files behind, run
+  `npx skills remove atlassian-cli` and add the skill again.
+- If you installed by cloning the repo into a skills folder, a `git pull` now leaves the skill in
+  `skills/atlassian-cli/`. Copy that folder into your skills folder instead (see the README).
+
+### Fixed
+- `acli feedback` documents its `--time` (`-t`) and `--attachments` (`-a`) flags.
+
 ## [2.0.0] - 2026-12-17
 
 Verified against acli 1.3.43-stable (`maintenance/acli-help.txt`).
@@ -56,5 +70,6 @@ Verified against acli 1.3.43-stable (`maintenance/acli-help.txt`).
 - First release: `SKILL.md` with safety tiers and the execution workflow, Jira, Confluence,
   admin and auth references, 13 evals and 20 trigger queries.
 
+[2.0.1]: https://github.com/asolfre/atlassian-cli-skill/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/asolfre/atlassian-cli-skill/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/asolfre/atlassian-cli-skill/releases/tag/v1.0.0

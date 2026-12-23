@@ -17,7 +17,7 @@ compatibility: >
   Requires Atlassian CLI (acli) 1.3.43-stable or later and an Atlassian Cloud site. jq optional.
   Does not cover Teamwork Graph CLI (twg).
 metadata:
-  version: "2.0.0"
+  version: "2.0.1"
 ---
 
 # Atlassian Cloud CLI (acli)
@@ -424,7 +424,11 @@ For general troubleshooting, you can also submit feedback:
 
 ```bash
 acli feedback --summary "Problem description" --email "user@example.com" --details "More context"
+acli feedback --summary "Search fails" --email "user@example.com" --details "Trace id: XXXXXXXX" --time 1h --attachments error.log
 ```
+
+`--time` (`-t`) says roughly when the problem happened (`15m`, `1h`). `--attachments` (`-a`)
+attaches one or more files.
 
 ## Reference Files
 
