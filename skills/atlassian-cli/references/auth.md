@@ -30,7 +30,7 @@ different products use different credentials.
 
 **Check current auth status for any product:**
 ```bash
-acli auth status           # Global
+acli auth status           # OAuth login for Jira and Confluence only
 acli jira auth status      # Jira
 acli confluence auth status # Confluence
 acli admin auth status     # Admin
@@ -60,7 +60,9 @@ Logs out of all active OAuth accounts.
 ```bash
 acli auth status
 ```
-Shows the currently authenticated account.
+Shows the OAuth account used for Jira and Confluence. Admin, Rovo Dev and Guard have their own
+logins: check them with `acli admin auth status`, `acli rovodev auth status` and
+`acli guard auth status`.
 
 ### switch
 ```bash

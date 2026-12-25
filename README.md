@@ -2,7 +2,7 @@
 
 Teach your AI coding agent to use the official Atlassian Cloud CLI (`acli`) correctly, so it runs real commands instead of guessing wrong ones.
 
-**Version 2.0.1** · for acli 1.3.43-stable or later · [Changelog](CHANGELOG.md)
+**Version 2.0.2** · for acli 1.3.43-stable or later · [Changelog](CHANGELOG.md)
 
 > Atlassian now recommends its Teamwork Graph CLI (`twg`) and plans to deprecate `acli` later. `twg` installs its own agent skills. This skill is for teams still using `acli`, which Atlassian continues to support.
 
@@ -20,7 +20,7 @@ Ask a coding agent to "create a Jira bug in the TEAM project" without this skill
 Install this skill and the same question produces:
 
 ```bash
-acli auth status                    # checks you're logged in first
+acli jira auth status               # checks you're logged in first
 acli jira workitem create \
   --summary "Fix login bug" \
   --project "TEAM" \
@@ -88,7 +88,7 @@ The skill auto-triggers when you ask the agent to do something with Jira, Conflu
 To pin a release instead of following `main`:
 
 ```bash
-npx skills add asolfre/atlassian-cli-skill@v2.0.1
+npx skills add asolfre/atlassian-cli-skill@v2.0.2
 ```
 
 Only the `skills/atlassian-cli/` folder is installed: `SKILL.md`, `references/` and `LICENSE`.
@@ -99,7 +99,7 @@ Only the `skills/atlassian-cli/` folder is installed: `SKILL.md`, `references/` 
 Copy the skill folder out of a clone:
 
 ```bash
-git clone --depth 1 --branch v2.0.1 https://github.com/asolfre/atlassian-cli-skill.git /tmp/atlassian-cli-skill
+git clone --depth 1 --branch v2.0.2 https://github.com/asolfre/atlassian-cli-skill.git /tmp/atlassian-cli-skill
 
 # Per-project
 cp -R /tmp/atlassian-cli-skill/skills/atlassian-cli .opencode/skills/

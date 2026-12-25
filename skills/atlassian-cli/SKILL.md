@@ -17,7 +17,7 @@ compatibility: >
   Requires Atlassian CLI (acli) 1.3.43-stable or later and an Atlassian Cloud site. jq optional.
   Does not cover Teamwork Graph CLI (twg).
 metadata:
-  version: "2.0.1"
+  version: "2.0.2"
 ---
 
 # Atlassian Cloud CLI (acli)
@@ -35,8 +35,9 @@ construct commands, execute them via bash, and present results back to the user.
 - This skill was written for acli 1.3.43-stable. If `acli --version` shows an older version,
   suggest `brew upgrade acli`. If acli rejects a command or flag from this skill, check
   `acli <command> --help` instead of guessing.
-- The user must be authenticated before running product commands. Check with `acli auth status` or
-  the product-specific `acli <product> auth status`.
+- The user must be authenticated before running product commands. Check with
+  `acli <product> auth status`. `acli auth status` only shows the OAuth login for Jira and
+  Confluence; admin, Rovo Dev and Guard have their own logins.
 - For full auth details (OAuth, API tokens, API keys, CI setup), read `references/auth.md`.
 - Atlassian now recommends the Teamwork Graph CLI (`twg`) and plans to deprecate acli later.
   This skill covers acli only. If the user asks for `twg`, don't translate it into acli commands.
@@ -68,18 +69,18 @@ When the user asks you to do something with Atlassian, follow this sequence:
 
 ### 1. Check authentication
 
-Before running any product command, verify the user is authenticated:
-
-```bash
-acli auth status
-```
-
-Or for a specific product:
+Before running any product command, check the login for that product:
 
 ```bash
 acli jira auth status
 acli confluence auth status
+acli admin auth status      # admin user commands use their own API key
+acli rovodev auth status
+acli guard auth status
 ```
+
+`acli auth status` only shows the OAuth login for Jira and Confluence. It doesn't tell you whether
+admin, Rovo Dev or Guard commands will work.
 
 If not authenticated, guide the user through login. See `references/auth.md` for details.
 

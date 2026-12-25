@@ -5,6 +5,14 @@ All notable changes to this skill are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this skill adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-25
+
+### Fixed
+- The auth check now names each product's own `auth status`. `acli auth status` only shows the
+  OAuth login for Jira and Confluence, but the skill presented it as the general check, so an agent
+  used it before admin user commands, which need `acli admin auth status`. Found by the eval rerun
+  with and without the skill (README).
+
 ## [2.0.1] - 2026-12-23
 
 ### Changed
@@ -70,6 +78,7 @@ Verified against acli 1.3.43-stable (`maintenance/acli-help.txt`).
 - First release: `SKILL.md` with safety tiers and the execution workflow, Jira, Confluence,
   admin and auth references, 13 evals and 20 trigger queries.
 
+[2.0.2]: https://github.com/asolfre/atlassian-cli-skill/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/asolfre/atlassian-cli-skill/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/asolfre/atlassian-cli-skill/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/asolfre/atlassian-cli-skill/releases/tag/v1.0.0
