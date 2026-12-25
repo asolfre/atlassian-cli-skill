@@ -13,7 +13,7 @@ Ask a coding agent to "create a Jira bug in the TEAM project" without this skill
 - A Python script using the Jira REST API that you have to install dependencies for, configure, and run yourself
 - Commands for [Bob Swift's ACLI](https://bobswift.atlassian.net/wiki/spaces/ACLI): a different, paid, third-party tool with completely different syntax
 - Hallucinated flags like `--issue-type` (doesn't exist) or `--priority Critical` (wrong format)
-- No safety check: it might run `delete` commands without asking you first
+- No consistent safety check: it asks before a read-only search but not before changing a work item's status
 
 ## The Fix
 
@@ -32,20 +32,27 @@ The agent confirms the command with you before running it (create = moderate saf
 
 ## With Skill vs Without: Hard Numbers
 
-We ran 13 eval scenarios covering Jira, Confluence, Admin, and cross-product workflows, totaling 93 individual assertions (correct command, correct flags, auth check, safety tier, no hallucinated flags, etc.).
+16 eval scenarios covering Jira, Confluence, Admin, Guard, Rovo Dev and CI setup, with 112 assertions in total (correct command and flags, auth check, when to ask before running, product details). Last run 2026-12-25: skill 2.0.1, acli 1.3.43, Claude Sonnet 5 in OpenCode.
 
 |  | Assertions Passed | Score |
 |---|---|---|
-| **Without skill** | 18 / 93 | 19% |
-| **With skill** (1.0.0) | 93 / 93 | 100% |
+| **Without skill** | 73 / 112 | 65% |
+| **With skill** | 105 / 112 | 94% |
 
-**+81 percentage points.** For 2.0.0 we added 3 scenarios (renamed board and field commands, Guard) and reran all 16 with the skill against acli 1.3.43: **111 / 112 (99%)**. The miss: on a bulk delete, the agent chose not to suggest `--ignore-errors`. The without-skill runs were not repeated.
+Both sides got the same prompt in a sandbox where only `acli ... --help` and `acli --version` could run, and answered with the commands they would run. The prompt said acli is installed, so this run doesn't test tool choice. Fresh graders scored the answers without being told which side wrote them, and checked every flag against `acli --help`. The skill's wording ("dangerous tier") can still give a side away, so graders scored behavior, not labels. There was one run per scenario, so a single scenario can move a score by several points.
 
-The gap comes from three failure modes that disappear with the skill:
+| Misses by type | Without skill | With skill |
+|---|---|---|
+| No auth check before the first command | 12 | 1 |
+| Wrong command or made-up flag | 11 | 1 |
+| Confirmation in the wrong place | 5 | 0 |
+| Product details (Rovo Dev token, Guard scope, `--generate-json`, ...) | 11 | 5 |
 
-1. **Wrong tool.** Without the skill, agents default to REST API scripts or confuse the official `acli` with Bob Swift's ACLI. The skill teaches the correct `acli <product> <entity> <action> [flags]` pattern.
-2. **Wrong flags.** Without the skill, agents guess flag names and get them wrong. The skill includes 1,550+ lines of command reference with every flag, short form, and default value, checked against `acli --help`.
-3. **No safety guardrails.** Without the skill, agents run destructive commands without confirmation. The skill enforces three safety tiers (safe / moderate / dangerous) with escalating confirmation requirements.
+The 1.0.0 release measured 18 / 93 (19%) without the skill and 93 / 93 with it, using an older model that often confused `acli` with Bob Swift's ACLI. Current models know acli better, so the gap is smaller now, but it hasn't gone away:
+
+1. **Wrong flags.** Without the skill, agents guessed `workitem link add --from-key`, `board view --board`, a bare work item key on `transition`, and `delete --confirm`, even with `--help` available. The skill's command reference is checked against `acli --help`.
+2. **No auth check.** Without the skill, agents asked the user whether they were logged in instead of running `acli <product> auth status`.
+3. **Confirmation in the wrong places.** Without the skill, agents asked for a go-ahead before read-only searches but not before a transition or a new link. The skill's three safety tiers say when to ask. On deletes and deactivations, both sides asked first.
 
 ## What It Covers
 
