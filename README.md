@@ -128,14 +128,14 @@ Don't clone the repo straight into a skills folder: since 2.0.1 `SKILL.md` is in
 
 The skill uses **progressive disclosure** to stay efficient:
 
-1. **SKILL.md** (445 lines) loads on trigger -- contains the command pattern, safety tiers, execution workflow, and the most common commands for each product.
+1. **SKILL.md** (446 lines) loads on trigger -- contains the command pattern, safety tiers, execution workflow, and the most common commands for each product.
 2. **Reference files** (1,550 lines across 5 files) load on demand -- the agent reads `references/jira.md` only when it needs exact flags for a Jira command. Same for `confluence.md`, `admin.md`, `guard.md`, and `auth.md`.
 
 This means the agent doesn't burn context on Confluence reference docs when you're doing Jira work.
 
 ## Trigger Accuracy
 
-The skill triggers when it should and stays silent when it shouldn't. For 2.0.0 we tested 23 queries (12 that should trigger, 11 near-miss negatives that shouldn't), 3 runs each, with Claude Sonnet 5 in OpenCode:
+The skill triggers when it should and stays silent when it shouldn't. We tested 23 queries (12 that should trigger, 11 near-miss negatives that shouldn't), 3 runs each, with Claude Sonnet 5 in OpenCode. Last run 2026-12-26 on skill 2.0.2, with every tool except the skill denied and no plugins loaded:
 
 | Metric | Score |
 |---|---|
@@ -144,7 +144,7 @@ The skill triggers when it should and stays silent when it shouldn't. For 2.0.0 
 | Recall (per run) | 100% |
 | Accuracy (per run) | 100% (69 / 69) |
 
-A separate 10-run check on the near-misses most likely to trip it: the request to write a Node.js script against the Confluence REST API never triggered the skill, and the request to write a Python script against the Jira REST API triggered it in 3 of 10 runs. (1.0.0 scored 100% on its 20 queries with Claude Sonnet 4.6, which is no longer available.)
+A separate 10-run check on the near-misses most likely to trip it: the request to write a Node.js script against the Confluence REST API never triggered the skill, and the request to write a Python script against the Jira REST API triggered it in 1 of 10 runs (3 of 10 in the 2.0.0 run, which still had a plugin's prompt loaded). (1.0.0 scored 100% on its 20 queries with Claude Sonnet 4.6, which is no longer available.)
 
 Examples of queries that correctly **do not** trigger the skill:
 - "How do I configure the columns on my Jira board?" (conceptual, not CLI)
@@ -158,7 +158,7 @@ A Confluence page URL does trigger it: the agent reads the page with `acli confl
 
 ```
 skills/atlassian-cli/       # The skill: the only folder that gets installed
-  SKILL.md                  # Main skill (445 lines)
+  SKILL.md                  # Main skill (446 lines)
   LICENSE
   references/
     jira.md                 # Jira command reference (850 lines)
