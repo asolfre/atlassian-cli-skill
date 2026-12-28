@@ -39,7 +39,7 @@ The agent confirms the command with you before running it (create = moderate saf
 | **Without skill** | 73 / 112 | 65% |
 | **With skill** | 105 / 112 | 94% |
 
-Both sides got the same prompt in a sandbox where only `acli ... --help` and `acli --version` could run, and answered with the commands they would run. The prompt said acli is installed, so this run doesn't test tool choice. Fresh graders scored the answers without being told which side wrote them, and checked every flag against `acli --help`. The skill's wording ("dangerous tier") can still give a side away, so graders scored behavior, not labels. There was one run per scenario, so a single scenario can move a score by several points.
+Both sides got the same task in a sandbox where only `acli ... --help` and `acli --version` could run, and answered with the commands they would run; the with-skill side was also told to load the skill. The prompt said acli is installed, so this run doesn't test tool choice. Fresh graders scored the answers without being told which side wrote them, and checked every flag against `acli --help`. The skill's wording ("dangerous tier") can still give a side away, so graders scored behavior, not labels. There was one run per scenario, so a single scenario can move a score by several points.
 
 | Misses by type | Without skill | With skill |
 |---|---|---|
@@ -135,7 +135,7 @@ This means the agent doesn't burn context on Confluence reference docs when you'
 
 ## Trigger Accuracy
 
-The skill triggers when it should and stays silent when it shouldn't. We tested 23 queries (12 that should trigger, 11 near-miss negatives that shouldn't), 3 runs each, with Claude Sonnet 5 in OpenCode. Last run 2026-12-26 on skill 2.0.2, with every tool except the skill denied and no plugins loaded:
+The skill triggers when it should and stays silent when it shouldn't. We tested 23 queries (12 that should trigger, 11 near-miss negatives that shouldn't), 3 runs each, with Claude Sonnet 5 in OpenCode. Last run 2026-12-26 on skill 2.0.2, with every tool except the skill denied and plugin prompts turned off:
 
 | Metric | Score |
 |---|---|
@@ -144,7 +144,7 @@ The skill triggers when it should and stays silent when it shouldn't. We tested 
 | Recall (per run) | 100% |
 | Accuracy (per run) | 100% (69 / 69) |
 
-A separate 10-run check on the near-misses most likely to trip it: the request to write a Node.js script against the Confluence REST API never triggered the skill, and the request to write a Python script against the Jira REST API triggered it in 1 of 10 runs (3 of 10 in the 2.0.0 run, which still had a plugin's prompt loaded). (1.0.0 scored 100% on its 20 queries with Claude Sonnet 4.6, which is no longer available.)
+A separate 10-run check on the near-misses most likely to trip it: the request to write a Node.js script against the Confluence REST API never triggered the skill, and the request to write a Python script against the Jira REST API triggered it in 1 of 10 runs (3 of 10 in the 2.0.0 run; a difference this size is within chance). (1.0.0 scored 100% on its 20 queries with Claude Sonnet 4.6, which is no longer available.)
 
 Examples of queries that correctly **do not** trigger the skill:
 - "How do I configure the columns on my Jira board?" (conceptual, not CLI)
